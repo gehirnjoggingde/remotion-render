@@ -94,6 +94,16 @@ app.post('/render', async (req, res) => {
 
     console.log(`[Render] Composition: ${composition.durationInFrames} frames @ ${composition.fps}fps`);
 
+    // Find Chrome executable (Google Chrome or fallback)
+    const chromePaths = [
+      '/usr/bin/google-chrome-stable',
+      '/usr/bin/google-chrome',
+      '/usr/bin/chromium-browser',
+      '/usr/bin/chromium',
+    ];
+    const browserExecutable = chromePaths.find(p => fs.existsSync(p)) || undefined;
+    if (browserExecutable) console.log(`[Render] Browser: ${browserExecutable}`);
+
     // Render
     await renderMedia({
       composition,
@@ -101,6 +111,7 @@ app.post('/render', async (req, res) => {
       codec: 'h264',
       outputLocation: tmpOutput,
       inputProps,
+      ...(browserExecutable ? { browserExecutable } : {}),
       chromiumOptions: { disableWebSecurity: true }, // needed for cross-origin media URLs
       timeoutInMilliseconds: 30 * 60 * 1000, // 30min timeout
       onProgress: ({ progress }) => {

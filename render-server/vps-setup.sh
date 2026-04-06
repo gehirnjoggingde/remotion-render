@@ -100,15 +100,29 @@ if ! command -v pm2 &> /dev/null; then
   npm install -g pm2
 fi
 
-# ── 4. Chromium + FFmpeg ─────────────────────────────────────────────────────
-echo "[4/6] System-Dependencies..."
+# ── 4. Chrome + FFmpeg (kein Snap!) ─────────────────────────────────────────
+echo "[4/6] System-Dependencies + Google Chrome..."
+
+# System-Libs für Chrome
 apt-get install -y \
-  chromium-browser ffmpeg libgbm-dev libasound2-dev \
+  ffmpeg libgbm-dev libasound2-dev \
   libatk1.0-dev libatk-bridge2.0-dev libcups2-dev \
   libdbus-1-dev libdrm-dev libxkbcommon-dev libxcomposite-dev \
   libxdamage-dev libxfixes-dev libxrandr-dev libxss-dev libnss3-dev \
-  python3-yaml \
+  python3-yaml fonts-liberation wget ca-certificates \
   2>/dev/null || true
+
+# Google Chrome Stable (kein Snap, kein chromium-browser)
+if ! command -v google-chrome-stable &> /dev/null && ! command -v google-chrome &> /dev/null; then
+  echo "  Installiere Google Chrome Stable..."
+  wget -q -O /tmp/google-chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+  apt-get install -y /tmp/google-chrome.deb 2>/dev/null || \
+    dpkg -i /tmp/google-chrome.deb; apt-get install -f -y
+  rm -f /tmp/google-chrome.deb
+  echo "  Chrome: $(google-chrome-stable --version 2>/dev/null || google-chrome --version)"
+else
+  echo "  Chrome bereits installiert"
+fi
 
 # ── 5. Repo klonen / updaten ─────────────────────────────────────────────────
 echo "[5/6] Repository..."
